@@ -4,230 +4,538 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>E-commerce Web</title>
+    <meta name="description" content="Premium E-commerce Platform - Shop the latest fashion, electronics, home & living products with unbeatable prices and fast delivery.">
+    <meta name="keywords" content="ecommerce, online shopping, fashion, electronics, home, products">
+    <meta name="author" content="Premium Shop">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="">
+    <meta property="og:title" content="Premium Shop - Your Ultimate E-commerce Destination">
+    <meta property="og:description" content="Shop the latest fashion, electronics, home & living products with unbeatable prices.">
+    <meta property="og:image" content="">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="">
+    <meta property="twitter:title" content="Premium Shop - Your Ultimate E-commerce Destination">
+    <meta property="twitter:description" content="Shop the latest fashion, electronics, home & living products with unbeatable prices.">
+    <meta property="twitter:image" content="">
+
+    <title>Premium Shop - Your Ultimate E-commerce Destination</title>
+    
+    <!-- Preload Critical Resources -->
+    <link rel="preload" href="./style.css" as="style">
+    <link rel="preload" href="./script.js" as="script">
+    
+    <!-- Stylesheets -->
     <link rel="stylesheet" href="./style.css">
-  <link href="https://unpkg.com/ionicons@4.5.10-0/dist/css/ionicons.min.css" rel="stylesheet">
+    <link href="https://unpkg.com/ionicons@4.5.10-0/dist/css/ionicons.min.css" rel="stylesheet">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iIzEyMzQyOCIvPgo8cGF0aCBkPSJNOCAxMkg4LjAxTTggMThIOC4wMSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+">
+    
+    <!-- Theme Color -->
+    <meta name="theme-color" content="#123428">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Premium Shop">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="./manifest.json">
+    
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiByeD0iMjQiIGZpbGw9IiMxMjM0MjgiLz4KPHN2ZyB4PSI0OCIgeT0iNDgiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSIjZmZmZmZmIj4KPHBhdGggZD0iTTUgMTJsNC40NjQgNi42NDZMMTcgMTRIN04iIHN0cm9rZT0iZmZmZmZmIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo8L3N2Zz4K">
+    
+    <!-- Performance Hints -->
+    <link rel="preconnect" href="https://images.pexels.com">
+    <link rel="dns-prefetch" href="https://images.pexels.com">
+    
+    <!-- Security Headers -->
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta http-equiv="X-Frame-Options" content="DENY">
+    <meta http-equiv="X-XSS-Protection" content="1; mode=block">
+    
+    <!-- Skip Link for Accessibility -->
+    <a class="skip-link" href="#main-content">Skip to main content</a>
 </head>
 <body>
-    <header>
-        <div class="logo"><a href="#">Abdo@Shop</a></div>
-        <div class="menu">
-          <a href="#" aria-label="label">
-            <ion-icon name="close" class="close"></ion-icon>
-          </a>
-    
-          <ul>
-            <li><a href="#" class="under">HOME</a></li>
-            <li><a href="#" class="under">SHOP</a></li>
-            <li><a href="#" class="under">OUR PRODUCTS</a></li>
-            <li><a href="#" class="under">CONTACT US</a></li>
-            <li><a href="#" class="under">ABOUT US</a></li>
-          </ul>
-        </div>
-        <div class="search">
-    
-          <a href=""><input type="text" placeholder="search products" id="input">
-            <ion-icon class="s" name="search"></ion-icon>
-          </a>
-        </div>
-        <div class="heading">
-          <ul>
-            <li><a href="#" class="under">HOME</a></li>
-            <li><a href="#" class="under">SHOP</a></li>
-            <li><a href="#" class="under">OUR PRODUCTS</a></li>
-            <li><a href="#" class="under">CONTACT US</a></li>
-            <li><a href="#" class="under">ABOUT US</a></li>
-          </ul>
-        </div>
-        <div class="heading1">
-          <ion-icon name="menu" class="ham"></ion-icon>
-        </div>
-      </header>
-      <section>
-        <div class="section">
-          <div class="section1">
-            <div class="img-slider">
-              <img src="https://images.pexels.com/photos/6347888/pexels-photo-6347888.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260" alt="" class="img">
-              <img src="https://images.pexels.com/photos/3962294/pexels-photo-3962294.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260" alt="" class="img">
-              <img src="https://images.pexels.com/photos/2292953/pexels-photo-2292953.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=500" alt="" class="img">
-              <img src="https://images.pexels.com/photos/1229861/pexels-photo-1229861.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260" alt="" class="img">
-              <img src="https://images.pexels.com/photos/1598505/pexels-photo-1598505.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260" alt="" class="img">
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader">
+            <div class="loader-inner">
+                <div class="loader-line-wrap">
+                    <div class="loader-line"></div>
+                </div>
+                <div class="loader-line-wrap">
+                    <div class="loader-line"></div>
+                </div>
+                <div class="loader-line-wrap">
+                    <div class="loader-line"></div>
+                </div>
+                <div class="loader-line-wrap">
+                    <div class="loader-line"></div>
+                </div>
+                <div class="loader-line-wrap">
+                    <div class="loader-line"></div>
+                </div>
             </div>
-    
-          </div>
-          <div class="section2">
+        </div>
+        <p>Loading Premium Experience...</p>
+    </div>
+
+    <!-- Header -->
+    <header class="header" role="banner">
+        <div class="header-container">
+            <!-- Logo -->
+            <div class="logo">
+                <a href="#home" class="logo-link" aria-label="Premium Shop Home">
+                    <span class="logo-icon">🛍️</span>
+                    <span class="logo-text">Premium</span>
+                    <span class="logo-accent">Shop</span>
+                </a>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="nav" role="navigation" aria-label="Main navigation">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="#home" class="nav-link active" data-page="home">
+                            <ion-icon name="home"></ion-icon>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#products" class="nav-link" data-page="products">
+                            <ion-icon name="grid"></ion-icon>
+                            <span>Products</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#categories" class="nav-link" data-page="categories">
+                            <ion-icon name="albums"></ion-icon>
+                            <span>Categories</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#about" class="nav-link" data-page="about">
+                            <ion-icon name="people"></ion-icon>
+                            <span>About</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#contact" class="nav-link" data-page="contact">
+                            <ion-icon name="call"></ion-icon>
+                            <span>Contact</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Search Bar -->
+            <div class="search-container">
+                <div class="search-wrapper">
+                    <input 
+                        type="text" 
+                        class="search-input" 
+                        id="searchInput"
+                        placeholder="Search products, brands & more..."
+                        aria-label="Search products"
+                        autocomplete="off"
+                    >
+                    <button class="search-btn" type="button" aria-label="Search">
+                        <ion-icon name="search"></ion-icon>
+                    </button>
+                    <div class="search-suggestions" id="searchSuggestions" role="listbox"></div>
+                </div>
+            </div>
+
+            <!-- Header Actions -->
+            <div class="header-actions">
+                <!-- Wishlist -->
+                <button class="action-btn wishlist-btn" id="wishlistBtn" aria-label="Wishlist">
+                    <ion-icon name="heart"></ion-icon>
+                    <span class="badge" id="wishlistBadge">0</span>
+                </button>
+
+                <!-- Cart -->
+                <button class="action-btn cart-btn" id="cartBtn" aria-label="Shopping Cart">
+                    <ion-icon name="cart"></ion-icon>
+                    <span class="badge" id="cartBadge">0</span>
+                </button>
+
+                <!-- User Account -->
+                <button class="action-btn user-btn" id="userBtn" aria-label="User Account">
+                    <ion-icon name="person"></ion-icon>
+                </button>
+
+                <!-- Mobile Menu Toggle -->
+                <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle menu" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu" id="mobileMenu">
+            <div class="mobile-menu-content">
+                <div class="mobile-menu-header">
+                    <div class="logo">
+                        <span class="logo-icon">🛍️</span>
+                        <span class="logo-text">Premium</span>
+                        <span class="logo-accent">Shop</span>
+                    </div>
+                    <button class="mobile-menu-close" id="mobileMenuClose" aria-label="Close menu">
+                        <ion-icon name="close"></ion-icon>
+                    </button>
+                </div>
+                <nav class="mobile-nav">
+                    <ul class="mobile-nav-list">
+                        <li><a href="#home" class="mobile-nav-link" data-page="home">Home</a></li>
+                        <li><a href="#products" class="mobile-nav-link" data-page="products">Products</a></li>
+                        <li><a href="#categories" class="mobile-nav-link" data-page="categories">Categories</a></li>
+                        <li><a href="#about" class="mobile-nav-link" data-page="about">About</a></li>
+                        <li><a href="#contact" class="mobile-nav-link" data-page="contact">Contact</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main" role="main" id="main-content">
+        <!-- Hero Section -->
+        <section class="hero" id="home">
+            <div class="hero-container">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        Welcome to 
+                        <span class="hero-title-accent">Premium Shop</span>
+                    </h1>
+                    <p class="hero-description">
+                        Discover amazing products with unbeatable prices and fast delivery. 
+                        Your ultimate destination for quality shopping.
+                    </p>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <span class="stat-number" data-target="10000">0</span>
+                            <span class="stat-label">Happy Customers</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" data-target="5000">0</span>
+                            <span class="stat-label">Products</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" data-target="50">0</span>
+                            <span class="stat-label">Cities</span>
+                        </div>
+                    </div>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" onclick="scrollToSection('products')">
+                            Shop Now
+                            <ion-icon name="arrow-forward"></ion-icon>
+                        </button>
+                        <button class="btn btn-secondary" onclick="scrollToSection('categories')">
+                            Browse Categories
+                        </button>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-slider">
+                        <div class="hero-slide active">
+                            <img src="https://images.pexels.com/photos/6347888/pexels-photo-6347888.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260" 
+                                 alt="Featured products" 
+                                 loading="lazy">
+                        </div>
+                        <div class="hero-slide">
+                            <img src="https://images.pexels.com/photos/3962294/pexels-photo-3962294.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260" 
+                                 alt="Fashion collection" 
+                                 loading="lazy">
+                        </div>
+                        <div class="hero-slide">
+                            <img src="https://images.pexels.com/photos/2292953/pexels-photo-2292953.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=500" 
+                                 alt="Electronics" 
+                                 loading="lazy">
+                        </div>
+                        <div class="hero-slide">
+                            <img src="https://images.pexels.com/photos/1229861/pexels-photo-1229861.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260" 
+                                 alt="Home & living" 
+                                 loading="lazy">
+                        </div>
+                        <div class="hero-slide">
+                            <img src="https://images.pexels.com/photos/1598505/pexels-photo-1598505.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260" 
+                                 alt="Latest trends" 
+                                 loading="lazy">
+                        </div>
+                    </div>
+                    <div class="hero-slider-controls">
+                        <button class="slider-btn prev" id="heroPrev" aria-label="Previous slide">
+                            <ion-icon name="chevron-back"></ion-icon>
+                        </button>
+                        <button class="slider-btn next" id="heroNext" aria-label="Next slide">
+                            <ion-icon name="chevron-forward"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="hero-slider-dots" id="heroDots"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Categories -->
+        <section class="categories" id="categories">
             <div class="container">
-              <div class="items">
-                <div class="img img1"><img src="https://images.pexels.com/photos/1464625/pexels-photo-1464625.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940" alt=""></div>
-                <div class="name">SHOES</div>
-                <div class="price">$5</div>
-                <div class="info">Lorem ipsum dolor sit amet consectetur.</div>
-              </div>
-              <div class="items">
-                <div class="img img2"><img src="https://images.pexels.com/photos/3649765/pexels-photo-3649765.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500" alt=""></div>
-                <div class="name">MEN's T-SHIRT</div>
-                <div class="price">$6.34</div>
-                <div class="info">Lorem ipsum dolor sit.</div>
-              </div>
-              <div class="items">
-                <div class="img img3"><img src="https://media.istockphoto.com/photos/folded-blue-jeans-on-a-white-background-modern-casual-clothing-flat-picture-id1281304280" alt=""></div>
-                <div class="name">JEANS</div>
-                <div class="price">$9</div>
-                <div class="info">Lorem ipsum dolor sit amet.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://images.pexels.com/photos/8839887/pexels-photo-8839887.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940" alt=""></div>
-                <div class="name">WATCH</div>
-                <div class="price">$9.1</div>
-                <div class="info">Lorem ipsum dolor sit.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://images.pexels.com/photos/6858618/pexels-photo-6858618.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940" alt=""></div>
-                <div class="name">SMART PHONE</div>
-                <div class="price">$20</div>
-                <div class="info">Lorem ipsum dolor sit.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://images.pexels.com/photos/5552789/pexels-photo-5552789.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940" alt=""></div>
-                <div class="name">TELEVISION</div>
-                <div class="price">$18</div>
-                <div class="info">Lorem ipsum dolor sit amet consectetur.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://images.pexels.com/photos/4295985/pexels-photo-4295985.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500" alt=""></div>
-                <div class="name">HOODIES</div>
-                <div class="price">$6.7</div>
-                <div class="info">Lorem ipsum dolor sit.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://media.istockphoto.com/photos/vintage-plates-with-silver-teaspoons-picture-id184363070" alt=""></div>
-                <div class="name">DINNER SET</div>
-                <div class="price">$10</div>
-                <div class="info">Lorem ipsum dolor sit amet consectetur adipisicing elit.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://images.pexels.com/photos/6463348/pexels-photo-6463348.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500" alt=""></div>
-                <div class="name">BLANKETS</div>
-                <div class="price">$9.9</div>
-                <div class="info">Lorem ipsum dolor sit amet consectetur adipisicing.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://images.pexels.com/photos/2659939/pexels-photo-2659939.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500" alt=""></div>
-                <div class="name">LAPTOP</div>
-                <div class="price">$99</div>
-                <div class="info">Lorem ipsum dolor sit amet consectetur, adipisicing elit.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://media.istockphoto.com/photos/modern-kitchen-microwave-oven-picture-id1144960519" alt=""></div>
-                <div class="name">MICROWAVE</div>
-                <div class="price">$30</div>
-                <div class="info">Lorem ipsum dolor sit amet consectetur, adipisicing elit.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://media.istockphoto.com/photos/black-coffee-maker-with-green-led-lights-picture-id177395430" alt=""></div>
-                <div class="name">COFFEE MAKER</div>
-                <div class="price">$29.7</div>
-                <div class="info">Lorem ipsum dolor sit amet consectetur, adipisicing elit.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://images.pexels.com/photos/6606354/pexels-photo-6606354.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500" alt=""></div>
-                <div class="name">BED</div>
-                <div class="price">$100</div>
-                <div class="info">Lorem ipsum dolor sit amet consectetur, adipisicing elit.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://media.istockphoto.com/photos/woman-turning-on-air-conditioner-picture-id1325708905" alt=""></div>
-                <div class="name">AIR CONDITIONER</div>
-                <div class="price">$78</div>
-                <div class="info">Lorem ipsum dolor sit amet consectetur, adipisicing elit.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://images.pexels.com/photos/5834/nature-grass-leaf-green.jpg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940" alt=""></div>
-                <div class="name">BOOK</div>
-                <div class="price">$9</div>
-                <div class="info">Lorem ipsum dolor sit amet consectetur, adipisicing elit.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://images.pexels.com/photos/4339598/pexels-photo-4339598.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940" alt=""></div>
-                <div class="name">BAG</div>
-                <div class="price">$36.5</div>
-                <div class="info">Lorem ipsum dolor sit amet consectetur, adipisicing elit.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://media.istockphoto.com/photos/hand-of-a-lady-selecting-yellow-colored-saree-in-a-shop-picture-id1301740530" alt=""></div>
-                <div class="name">SAREES</div>
-                <div class="price">$25.6</div>
-                <div class="info">Lorem ipsum dolor sit amet consectetur, adipisicing elit.</div>
-              </div>
-              <div class="items">
-                <div class="img img1"><img src="https://images.pexels.com/photos/5816934/pexels-photo-5816934.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940" alt=""></div>
-                <div class="name">WASHING MACHINE</div>
-                <div class="price">$56</div>
-                <div class="info">Lorem ipsum dolor sit amet consectetur, adipisicing elit.</div>
-              </div>
+                <div class="section-header">
+                    <h2 class="section-title">Shop by Category</h2>
+                    <p class="section-subtitle">Explore our wide range of product categories</p>
+                </div>
+                <div class="categories-grid" id="categoriesGrid">
+                    <!-- Categories will be dynamically loaded -->
+                </div>
             </div>
-    
-          </div>
+        </section>
+
+        <!-- Featured Products -->
+        <section class="products" id="products">
+            <div class="container">
+                <div class="section-header">
+                    <h2 class="section-title">Featured Products</h2>
+                    <p class="section-subtitle">Handpicked products just for you</p>
+                </div>
+                
+                <!-- Product Filters -->
+                <div class="product-filters">
+                    <div class="filter-group">
+                        <label for="categoryFilter">Category:</label>
+                        <select id="categoryFilter" class="filter-select">
+                            <option value="">All Categories</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="sortFilter">Sort by:</label>
+                        <select id="sortFilter" class="filter-select">
+                            <option value="name">Name</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="rating">Rating</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="priceFilter">Max Price:</label>
+                        <input type="range" id="priceFilter" class="price-range" min="0" max="1000" value="1000">
+                        <span id="priceValue">$1000</span>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div class="products-grid" id="productsGrid">
+                    <!-- Products will be dynamically loaded -->
+                </div>
+                
+                <!-- Load More Button -->
+                <div class="load-more-container">
+                    <button class="btn btn-outline load-more-btn" id="loadMoreBtn">
+                        Load More Products
+                        <ion-icon name="add"></ion-icon>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Newsletter -->
+        <section class="newsletter">
+            <div class="container">
+                <div class="newsletter-content">
+                    <div class="newsletter-text">
+                        <h3 class="newsletter-title">Stay Updated</h3>
+                        <p class="newsletter-description">
+                            Subscribe to our newsletter and get the latest deals and updates delivered to your inbox.
+                        </p>
+                    </div>
+                    <form class="newsletter-form" id="newsletterForm">
+                        <div class="form-group">
+                            <input 
+                                type="email" 
+                                class="form-input" 
+                                placeholder="Enter your email address"
+                                required
+                                aria-label="Email address"
+                            >
+                            <button type="submit" class="btn btn-primary">
+                                Subscribe
+                                <ion-icon name="mail"></ion-icon>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <div class="footer-content">
+            <div class="footer-section">
+                <div class="footer-logo">
+                    <span class="logo-icon">🛍️</span>
+                    <span class="logo-text">Premium</span>
+                    <span class="logo-accent">Shop</span>
+                </div>
+                <p class="footer-description">
+                    Your trusted partner for quality products and exceptional shopping experience. 
+                    We're committed to bringing you the best deals and fastest delivery.
+                </p>
+                <div class="social-links">
+                    <a href="#" class="social-link" aria-label="Facebook">
+                        <ion-icon name="logo-facebook"></ion-icon>
+                    </a>
+                    <a href="#" class="social-link" aria-label="Twitter">
+                        <ion-icon name="logo-twitter"></ion-icon>
+                    </a>
+                    <a href="#" class="social-link" aria-label="Instagram">
+                        <ion-icon name="logo-instagram"></ion-icon>
+                    </a>
+                    <a href="#" class="social-link" aria-label="LinkedIn">
+                        <ion-icon name="logo-linkedin"></ion-icon>
+                    </a>
+                    <a href="#" class="social-link" aria-label="YouTube">
+                        <ion-icon name="logo-youtube"></ion-icon>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4 class="footer-title">Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#products">Products</a></li>
+                    <li><a href="#categories">Categories</a></li>
+                    <li><a href="#about">About Us</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4 class="footer-title">Categories</h4>
+                <ul class="footer-links">
+                    <li><a href="#" data-category="electronics">Electronics</a></li>
+                    <li><a href="#" data-category="fashion">Fashion</a></li>
+                    <li><a href="#" data-category="home">Home & Living</a></li>
+                    <li><a href="#" data-category="books">Books</a></li>
+                    <li><a href="#" data-category="sports">Sports</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4 class="footer-title">Customer Service</h4>
+                <ul class="footer-links">
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Shipping Info</a></li>
+                    <li><a href="#">Track Order</a></li>
+                    <li><a href="#">Size Guide</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4 class="footer-title">Contact Info</h4>
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <ion-icon name="mail"></ion-icon>
+                        <span>support@premiumshop.com</span>
+                    </div>
+                    <div class="contact-item">
+                        <ion-icon name="call"></ion-icon>
+                        <span>+1 (555) 123-4567</span>
+                    </div>
+                    <div class="contact-item">
+                        <ion-icon name="pin"></ion-icon>
+                        <span>123 Commerce St, Shopping City, SC 12345</span>
+                    </div>
+                </div>
+            </div>
         </div>
-    
-      </section>
-      <footer>
-        <div class="footer0">
-          <h1>Abdo@Shop</h1>
+        
+        <div class="footer-bottom">
+            <div class="footer-bottom-content">
+                <p>© 2024 Premium Shop. All rights reserved.</p>
+                <div class="footer-bottom-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Cookie Policy</a>
+                </div>
+            </div>
         </div>
-        <div class="footer1 ">
-          Connect with us at<div class="social-media">
-            <a href="#" aria-label="label">
-              <ion-icon name="logo-facebook"></ion-icon>
-            </a>
-            <a href="#" aria-label="label">
-              <ion-icon name="logo-linkedin"></ion-icon>
-            </a>
-            <a href="#" aria-label="label">
-              <ion-icon name="logo-youtube"></ion-icon>
-            </a>
-            <a href="#" aria-label="label">
-              <ion-icon name="logo-instagram"></ion-icon>
-            </a>
-            <a href="#" aria-label="label">
-              <ion-icon name="logo-twitter"></ion-icon>
-            </a>
-          </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3 class="cart-title">Shopping Cart</h3>
+            <button class="cart-close" id="cartClose" aria-label="Close cart">
+                <ion-icon name="close"></ion-icon>
+            </button>
         </div>
-        <div class="footer2">
-          <div class="product">
-            <div class="heading">Products</div>
-            <div class="div">Sell your Products</div>
-            <div class="div">Advertise</div>
-            <div class="div">Pricing</div>
-            <div class="div">Product Buisness</div>
-    
-          </div>
-          <div class="services">
-            <div class="heading">Services</div>
-            <div class="div">Return</div>
-            <div class="div">Cash Back</div>
-            <div class="div">Affiliate Marketing</div>
-            <div class="div">Others</div>
-          </div>
-          <div class="Company">
-            <div class="heading">Company</div>
-            <div class="div">Complaint</div>
-            <div class="div">Careers</div>
-            <div class="div">Affiliate Marketing</div>
-            <div class="div">Support</div>
-          </div>
-          <div class="Get Help">
-            <div class="heading">Get Help</div>
-            <div class="div">Help Center</div>
-            <div class="div">Privacy Policy</div>
-            <div class="div">Terms</div>
-            <div class="div">Login</div>
-          </div>
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items will be dynamically loaded -->
         </div>
-        <div class="footer3">Copyright © <h4>Abdo@Shop</h4> 2023-2030</div>
-      </footer>
-      <script src="https://unpkg.com/ionicons@4.5.10-0/dist/ionicons.js"></script>
-      <script src="./script.js"></script>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span class="cart-total-label">Total: $<span id="cartTotal">0.00</span></span>
+            </div>
+            <button class="btn btn-primary btn-checkout" id="checkoutBtn">
+                Proceed to Checkout
+                <ion-icon name="card"></ion-icon>
+            </button>
+        </div>
+    </div>
+
+    <!-- Wishlist Modal -->
+    <div class="wishlist-modal" id="wishlistModal">
+        <div class="wishlist-content">
+            <div class="wishlist-header">
+                <h3 class="wishlist-title">My Wishlist</h3>
+                <button class="wishlist-close" id="wishlistClose" aria-label="Close wishlist">
+                    <ion-icon name="close"></ion-icon>
+                </button>
+            </div>
+            <div class="wishlist-items" id="wishlistItems">
+                <!-- Wishlist items will be dynamically loaded -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Quick View Modal -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <button class="modal-close" id="productModalClose" aria-label="Close modal">
+                <ion-icon name="close"></ion-icon>
+            </button>
+            <div class="modal-body" id="productModalBody">
+                <!-- Product details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast" id="toast">
+        <div class="toast-content">
+            <ion-icon class="toast-icon"></ion-icon>
+            <span class="toast-message"></span>
+        </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="backToTop" aria-label="Back to top">
+        <ion-icon name="arrow-up"></ion-icon>
+    </button>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/ionicons@4.5.10-0/dist/ionicons.js"></script>
+    <script src="./script.js"></script>
 </body>
 </html>
