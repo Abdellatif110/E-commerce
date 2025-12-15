@@ -1,10 +1,11 @@
 /**
  * Premium Shop - Main JavaScript File
- * Modern ES6+ E-commerce Application
+ * Modern ES6+ E-commerce Application with PWA Support
+ * Features: Performance monitoring, theme management, accessibility, and modern APIs
  */
 
 // ========================================
-// Data & Configuration
+// Enhanced Configuration
 // ========================================
 
 const AppConfig = {
@@ -13,7 +14,32 @@ const AppConfig = {
     PRODUCTS: '/api/products',
     CATEGORIES: '/api/categories',
     CART: '/api/cart',
-    WISHLIST: '/api/wishlist'
+    WISHLIST: '/api/wishlist',
+    ANALYTICS: '/api/analytics',
+    SEARCH: '/api/search'
+  },
+  
+  // Performance Configuration
+  PERFORMANCE: {
+    LAZY_LOAD_THRESHOLD: '50px',
+    IMAGE_QUALITY: 'auto',
+    ANIMATION_REDUCED: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    THEME_PREFERENCE: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  },
+  
+  // Accessibility Configuration
+  ACCESSIBILITY: {
+    FOCUS_VISIBLE: true,
+    SKIP_LINKS: true,
+    HIGH_CONTRAST: window.matchMedia('(prefers-contrast: high)').matches
+  },
+  
+  // PWA Configuration
+  PWA: {
+    UPDATE_AVAILABLE: false,
+    SW_PATH: '/sw.js',
+    CACHE_STRATEGY: 'cache-first',
+    UPDATE_POLLING: 60000 // 1 minute
   },
   
   // Pagination
@@ -34,9 +60,1063 @@ const AppConfig = {
     CART: 'premium_shop_cart',
     WISHLIST: 'premium_shop_wishlist',
     THEME: 'premium_shop_theme',
-    USER_PREFERENCES: 'premium_shop_preferences'
+    USER_PREFERENCES: 'premium_shop_preferences',
+    RECENT_SEARCHES: 'premium_shop_searches',
+    VIEWED_PRODUCTS: 'premium_shop_viewed'
   }
 };
+
+// ========================================
+// Performance Monitor
+// ========================================
+
+class PerformanceMonitor {
+  constructor() {
+    this.metrics = {
+      navigation: {},
+      resources: {},
+      custom: {}
+    };
+    this.init();
+  }
+  
+  init() {
+    // Monitor page load performance
+    if ('performance' in window) {
+      this.measureNavigation();
+      this.monitorResources();
+    }
+    
+    // Monitor Core Web Vitals
+    this.measureCoreWebVitals();
+    
+    // Report performance metrics
+    this.reportMetrics();
+  }
+  
+  measureNavigation() {
+    window.addEventListener('load', () => {
+      const nav = performance.getEntriesByType('navigation')[0];
+      if (nav) {
+        this.metrics.navigation = {
+          domContentLoaded: nav.domContentLoadedEventEnd - nav.domContentLoadedEventStart,
+          loadComplete: nav.loadEventEnd - nav.loadEventStart,
+          totalTime: nav.loadEventEnd - nav.fetchStart
+        };
+      }
+    });
+  }
+  
+  monitorResources() {
+    const observer = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (entry.initiatorType === 'img') {
+          this.metrics.resources.images = this.metrics.resources.images || [];
+          this.metrics.resources.images.push({
+            name: entry.name,
+            duration: entry.duration,
+            size: entry.transferSize
+          });
+        }
+      }
+    });
+    
+    observer.observe({ entryTypes: ['resource'] });
+  }
+  
+  measureCoreWebVitals() {
+    // Largest Contentful Paint
+    new PerformanceObserver((list) => {
+      const entries = list.getEntries();
+      const lastEntry = entries[entries.length - 1];
+      this.metrics.custom.lcp = lastEntry.startTime;
+    }).observe({ entryTypes: ['largest-contentful-paint'] });
+    
+    // First Input Delay
+    new PerformanceObserver((list) => {
+      const firstInput = list.getEntries()[0];
+      if (firstInput) {
+        this.metrics.custom.fid = firstInput.processingStart - firstInput.startTime;
+      }
+    }).observe({ entryTypes: ['first-input'] });
+    
+    // Cumulative Layout Shift
+    let clsValue = 0;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) {
+        if (!entry.hadRecentInput) {
+          clsValue += entry.value;
+        }
+      }
+      this.metrics.custom.cls = clsValue;
+    }).observe({ entryTypes: ['layout-shift'] });
+  }
+  
+  reportMetrics() {
+    setTimeout(() => {
+      console.group('🔍 Performance Metrics');
+      console.log('Navigation:', this.metrics.navigation);
+      console.log('Resources:', this.metrics.resources);
+      console.log('Core Web Vitals:', this.metrics.custom);
+      console.groupEnd();
+      
+      // Send to analytics if available
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/analytics', JSON.stringify({
+          metrics: this.metrics,
+          userAgent: navigator.userAgent,
+          timestamp: Date.now()
+        }));
+      }
+    }, 3000);
+  }
+}
+
+// ========================================
+// Theme Manager
+// ========================================
+
+class ThemeManager {
+  constructor() {
+    this.currentTheme = this.getStoredTheme();
+    this.systemTheme = this.getSystemTheme();
+    this.init();
+  }
+  
+  init() {
+    this.applyTheme(this.currentTheme);
+    this.setupThemeListeners();
+    this.createThemeToggle();
+  }
+  
+  getStoredTheme() {
+    return StorageManager.get(AppConfig.STORAGE.THEME, 'auto');
+  }
+  
+  getSystemTheme() {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  
+  getEffectiveTheme() {
+    if (this.currentTheme === 'auto') {
+      return this.systemTheme;
+    }
+    return this.currentTheme;
+  }
+  
+  applyTheme(theme) {
+    const effectiveTheme = theme === 'auto' ? this.getSystemTheme() : theme;
+    document.documentElement.setAttribute('data-theme', effectiveTheme);
+    
+    // Update meta theme-color
+    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+    if (metaThemeColor) {
+      metaThemeColor.content = effectiveTheme === 'dark' ? '#1a1a1a' : '#123428';
+    }
+    
+    this.currentTheme = theme;
+    StorageManager.set(AppConfig.STORAGE.THEME, theme);
+    this.updateThemeToggle(effectiveTheme);
+  }
+  
+  setupThemeListeners() {
+    // Listen for system theme changes
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      this.systemTheme = e.matches ? 'dark' : 'light';
+      if (this.currentTheme === 'auto') {
+        this.applyTheme('auto');
+      }
+    });
+    
+    // Listen for theme changes
+    window.addEventListener('themeChange', (e) => {
+      this.applyTheme(e.detail.theme);
+    });
+  }
+  
+  createThemeToggle() {
+    const themeToggle = document.createElement('button');
+    themeToggle.className = 'theme-toggle';
+    themeToggle.setAttribute('aria-label', 'Toggle theme');
+    themeToggle.innerHTML = `
+      <ion-icon name="moon"></ion-icon>
+      <ion-icon name="sunny" class="hidden"></ion-icon>
+    `;
+    themeToggle.addEventListener('click', () => this.toggleTheme());
+    
+    // Add to header actions
+    const headerActions = document.querySelector('.header-actions');
+    if (headerActions) {
+      headerActions.appendChild(themeToggle);
+    }
+  }
+  
+  updateThemeToggle(theme) {
+    const themeToggle = document.querySelector('.theme-toggle');
+    if (themeToggle) {
+      const moonIcon = themeToggle.querySelector('ion-icon[name="moon"]');
+      const sunIcon = themeToggle.querySelector('ion-icon[name="sunny"]');
+      
+      if (theme === 'dark') {
+        moonIcon?.classList.add('hidden');
+        sunIcon?.classList.remove('hidden');
+      } else {
+        moonIcon?.classList.remove('hidden');
+        sunIcon?.classList.add('hidden');
+      }
+    }
+  }
+  
+  toggleTheme() {
+    const themes = ['light', 'dark', 'auto'];
+    const currentIndex = themes.indexOf(this.currentTheme);
+    const nextIndex = (currentIndex + 1) % themes.length;
+    const newTheme = themes[nextIndex];
+    
+    Utils.showToast(`Theme changed to ${newTheme}`, 'info');
+    window.dispatchEvent(new CustomEvent('themeChange', { detail: { theme: newTheme } }));
+  }
+}
+
+// ========================================
+// PWA Manager
+// ========================================
+
+class PWAManager {
+  constructor() {
+    this.swRegistration = null;
+    this.updateAvailable = false;
+    this.init();
+  }
+  
+  async init() {
+    if ('serviceWorker' in navigator) {
+      await this.registerServiceWorker();
+      this.setupUpdateHandling();
+    }
+    
+    if (this.isStandalone()) {
+      console.log('App is running in standalone mode');
+      this.hideInstallBanner();
+    } else {
+      this.setupInstallPrompt();
+    }
+  }
+  
+  async registerServiceWorker() {
+    try {
+      this.swRegistration = await navigator.serviceWorker.register(AppConfig.PWA.SW_PATH);
+      console.log('Service Worker registered successfully');
+      
+      this.swRegistration.addEventListener('updatefound', () => {
+        const newWorker = this.swRegistration.installing;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            this.updateAvailable = true;
+            this.showUpdateNotification();
+          }
+        });
+      });
+    } catch (error) {
+      console.error('Service Worker registration failed:', error);
+    }
+  }
+  
+  setupUpdateHandling() {
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'UPDATE_AVAILABLE') {
+        this.updateAvailable = true;
+        this.showUpdateNotification();
+      }
+    });
+  }
+  
+  showUpdateNotification() {
+    const toast = this.createUpdateToast();
+    document.body.appendChild(toast);
+    
+    setTimeout(() => toast.classList.add('show'), 100);
+    
+    // Auto-hide after 10 seconds
+    setTimeout(() => this.hideUpdateToast(), 10000);
+  }
+  
+  createUpdateToast() {
+    const toast = document.createElement('div');
+    toast.className = 'update-toast';
+    toast.innerHTML = `
+      <div class="update-content">
+        <ion-icon name="cloud-download"></ion-icon>
+        <span>New version available!</span>
+        <div class="update-actions">
+          <button class="btn btn-sm btn-primary" id="updateBtn">Update</button>
+          <button class="btn btn-sm btn-outline" id="dismissBtn">Later</button>
+        </div>
+      </div>
+    `;
+    
+    toast.querySelector('#updateBtn').addEventListener('click', () => {
+      this.updateApp();
+    });
+    
+    toast.querySelector('#dismissBtn').addEventListener('click', () => {
+      this.hideUpdateToast();
+    });
+    
+    return toast;
+  }
+  
+  hideUpdateToast() {
+    const toast = document.querySelector('.update-toast');
+    if (toast) {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 300);
+    }
+  }
+  
+  updateApp() {
+    if (this.swRegistration && this.swRegistration.waiting) {
+      this.swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      window.location.reload();
+    }
+  }
+  
+  isStandalone() {
+    return window.matchMedia('(display-mode: standalone)').matches || 
+           window.navigator.standalone === true;
+  }
+  
+  hideInstallBanner() {
+    // Hide any install prompts
+    const banner = document.querySelector('.install-banner');
+    if (banner) banner.style.display = 'none';
+  }
+  
+  setupInstallPrompt() {
+    let deferredPrompt;
+    
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      this.showInstallPrompt();
+    });
+    
+    window.addEventListener('appinstalled', () => {
+      console.log('App was installed');
+      Utils.showToast('App installed successfully!', 'success');
+    });
+  }
+  
+  showInstallPrompt() {
+    // Create a custom install prompt if needed
+    // This is a simplified version - you could create a more elaborate UI
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then((choiceResult) => {
+        if (choiceResult.outcome === 'accepted') {
+          console.log('User accepted the install prompt');
+        }
+        deferredPrompt = null;
+      });
+    }
+  }
+}
+
+// ========================================
+// Accessibility Manager
+// ========================================
+
+class AccessibilityManager {
+  constructor() {
+    this.focusVisible = AppConfig.ACCESSIBILITY.FOCUS_VISIBLE;
+    this.setupAccessibility();
+  }
+  
+  setupAccessibility() {
+    this.setupKeyboardNavigation();
+    this.setupFocusManagement();
+    this.setupReducedMotion();
+    this.setupHighContrast();
+    this.announcePageChanges();
+  }
+  
+  setupKeyboardNavigation() {
+    // Add keyboard navigation support
+    document.addEventListener('keydown', (e) => {
+      // Alt + number keys for navigation
+      if (e.altKey) {
+        switch (e.key) {
+          case '1':
+            e.preventDefault();
+            this.focusElement('.nav-link[data-page="home"]');
+            break;
+          case '2':
+            e.preventDefault();
+            this.focusElement('.nav-link[data-page="products"]');
+            break;
+          case '3':
+            e.preventDefault();
+            this.focusElement('.nav-link[data-page="categories"]');
+            break;
+          case '4':
+            e.preventDefault();
+            this.focusElement('.search-input');
+            break;
+          case '5':
+            e.preventDefault();
+            this.focusElement('.cart-btn');
+            break;
+        }
+      }
+      
+      // Escape key handling
+      if (e.key === 'Escape') {
+        this.closeModals();
+      }
+    });
+  }
+  
+  setupFocusManagement() {
+    // Improve focus visibility
+    if (this.focusVisible) {
+      document.body.classList.add('focus-visible-enhanced');
+    }
+    
+    // Skip link functionality
+    const skipLink = document.querySelector('.skip-link');
+    if (skipLink) {
+      skipLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        const target = document.querySelector(skipLink.getAttribute('href'));
+        if (target) {
+          target.focus();
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    }
+  }
+  
+  setupReducedMotion() {
+    if (AppConfig.PERFORMANCE.ANIMATION_REDUCED) {
+      document.body.classList.add('reduced-motion');
+    }
+  }
+  
+  setupHighContrast() {
+    if (AppConfig.ACCESSIBILITY.HIGH_CONTRAST) {
+      document.body.classList.add('high-contrast');
+    }
+  }
+  
+  announcePageChanges() {
+    // Create live region for dynamic content announcements
+    const liveRegion = document.createElement('div');
+    liveRegion.setAttribute('aria-live', 'polite');
+    liveRegion.setAttribute('aria-atomic', 'true');
+    liveRegion.className = 'sr-only';
+    liveRegion.id = 'live-region';
+    document.body.appendChild(liveRegion);
+  }
+  
+  announce(message, priority = 'polite') {
+    const liveRegion = document.getElementById('live-region');
+    if (liveRegion) {
+      liveRegion.setAttribute('aria-live', priority);
+      liveRegion.textContent = message;
+      
+      // Clear after announcement
+      setTimeout(() => {
+        liveRegion.textContent = '';
+      }, 1000);
+    }
+  }
+  
+  focusElement(selector) {
+    const element = document.querySelector(selector);
+    if (element) {
+      element.focus();
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+  
+  closeModals() {
+    // Close any open modals
+    const modals = document.querySelectorAll('.modal.show, .cart-sidebar.open, .wishlist-modal.show');
+    modals.forEach(modal => {
+      modal.classList.remove('show', 'open');
+    });
+  }
+}
+
+// ========================================
+// Advanced Image Manager with Intersection Observer
+// ========================================
+
+class ImageManager {
+  constructor() {
+    this.observer = null;
+    this.init();
+  }
+  
+  init() {
+    this.setupIntersectionObserver();
+    this.lazyLoadImages();
+  }
+  
+  setupIntersectionObserver() {
+    const options = {
+      root: null,
+      rootMargin: AppConfig.PERFORMANCE.LAZY_LOAD_THRESHOLD,
+      threshold: 0.1
+    };
+    
+    this.observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          this.loadImage(entry.target);
+          this.observer.unobserve(entry.target);
+        }
+      });
+    }, options);
+  }
+  
+  lazyLoadImages() {
+    const images = document.querySelectorAll('img[data-src]');
+    images.forEach(img => {
+      this.observer.observe(img);
+    });
+  }
+  
+  loadImage(img) {
+    const src = img.getAttribute('data-src');
+    if (src) {
+      img.setAttribute('src', src);
+      img.removeAttribute('data-src');
+      img.classList.add('loaded');
+    }
+    
+    // Handle srcset for responsive images
+    const srcset = img.getAttribute('data-srcset');
+    if (srcset) {
+      img.setAttribute('srcset', srcset);
+      img.removeAttribute('data-srcset');
+    }
+  }
+  
+  preloadImages(urls) {
+    urls.forEach(url => {
+      const img = new Image();
+      img.src = url;
+    });
+  }
+}
+
+// ========================================
+// Enhanced Search with Debouncing and Suggestions
+// ========================================
+
+class SearchManager {
+  constructor() {
+    this.searchInput = document.getElementById('searchInput');
+    this.searchSuggestions = document.getElementById('searchSuggestions');
+    this.recentSearches = StorageManager.get(AppConfig.STORAGE.RECENT_SEARCHES, []);
+    this.debouncedSearch = Utils.debounce(this.performSearch.bind(this), 300);
+    this.init();
+  }
+  
+  init() {
+    this.setupEventListeners();
+    this.showRecentSearches();
+  }
+  
+  setupEventListeners() {
+    this.searchInput?.addEventListener('input', (e) => {
+      const query = e.target.value.trim();
+      if (query.length > 0) {
+        this.debouncedSearch(query);
+      } else {
+        this.hideSuggestions();
+        this.showRecentSearches();
+      }
+    });
+    
+    this.searchInput?.addEventListener('focus', () => {
+      if (this.searchInput.value.trim().length === 0) {
+        this.showRecentSearches();
+      }
+    });
+    
+    // Handle search form submission
+    const searchForm = this.searchInput?.closest('form');
+    if (searchForm) {
+      searchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        this.handleSearchSubmission(this.searchInput.value.trim());
+      });
+    }
+  }
+  
+  async performSearch(query) {
+    try {
+      // Mock search - in production, this would call an API
+      const suggestions = this.generateSuggestions(query);
+      this.displaySuggestions(suggestions);
+    } catch (error) {
+      console.error('Search error:', error);
+    }
+  }
+  
+  generateSuggestions(query) {
+    const lowerQuery = query.toLowerCase();
+    const allSuggestions = [
+      ...Products.map(p => p.name),
+      ...Products.map(p => p.brand),
+      ...Products.map(p => p.category),
+      ...Products.flatMap(p => p.tags)
+    ];
+    
+    const filtered = allSuggestions
+      .filter(item => item.toLowerCase().includes(lowerQuery))
+      .slice(0, 8);
+    
+    return [...new Set(filtered)]; // Remove duplicates
+  }
+  
+  displaySuggestions(suggestions) {
+    if (suggestions.length === 0) {
+      this.hideSuggestions();
+      return;
+    }
+    
+    const suggestionsHTML = suggestions.map(suggestion => `
+      <div class="search-suggestion" data-suggestion="${suggestion}">
+        <ion-icon name="search"></ion-icon>
+        <span>${this.highlightMatch(suggestion)}</span>
+      </div>
+    `).join('');
+    
+    this.searchSuggestions.innerHTML = suggestionsHTML;
+    this.searchSuggestions.classList.add('show');
+    
+    // Add click handlers
+    this.searchSuggestions.querySelectorAll('.search-suggestion').forEach(suggestion => {
+      suggestion.addEventListener('click', (e) => {
+        const suggestionText = e.currentTarget.dataset.suggestion;
+        this.searchInput.value = suggestionText;
+        this.handleSearchSubmission(suggestionText);
+      });
+    });
+  }
+  
+  highlightMatch(text) {
+    const query = this.searchInput.value.trim();
+    if (!query) return text;
+    
+    const regex = new RegExp(`(${query})`, 'gi');
+    return text.replace(regex, '<strong>$1</strong>');
+  }
+  
+  showRecentSearches() {
+    if (this.recentSearches.length === 0) return;
+    
+    const recentHTML = this.recentSearches.slice(-5).reverse().map(search => `
+      <div class="search-suggestion recent-search" data-suggestion="${search}">
+        <ion-icon name="time"></ion-icon>
+        <span>${search}</span>
+        <button class="remove-search" data-remove="${search}">
+          <ion-icon name="close"></ion-icon>
+        </button>
+      </div>
+    `).join('');
+    
+    const recentContainer = document.createElement('div');
+    recentContainer.className = 'recent-searches';
+    recentContainer.innerHTML = `
+      <div class="recent-searches-header">
+        <span>Recent Searches</span>
+        <button class="clear-recent" id="clearRecent">Clear All</button>
+      </div>
+      ${recentHTML}
+    `;
+    
+    this.searchSuggestions.innerHTML = '';
+    this.searchSuggestions.appendChild(recentContainer);
+    this.searchSuggestions.classList.add('show');
+    
+    // Event handlers for recent searches
+    this.setupRecentSearchHandlers();
+  }
+  
+  setupRecentSearchHandlers() {
+    // Recent search clicks
+    this.searchSuggestions.querySelectorAll('.recent-search[data-suggestion]').forEach(item => {
+      item.addEventListener('click', (e) => {
+        const search = e.currentTarget.dataset.suggestion;
+        this.searchInput.value = search;
+        this.handleSearchSubmission(search);
+      });
+    });
+    
+    // Remove individual searches
+    this.searchSuggestions.querySelectorAll('.remove-search').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const search = e.currentTarget.dataset.remove;
+        this.removeRecentSearch(search);
+      });
+    });
+    
+    // Clear all recent searches
+    const clearBtn = this.searchSuggestions.querySelector('#clearRecent');
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        this.clearRecentSearches();
+      });
+    }
+  }
+  
+  handleSearchSubmission(query) {
+    if (!query) return;
+    
+    // Add to recent searches
+    this.addToRecentSearches(query);
+    
+    // Hide suggestions
+    this.hideSuggestions();
+    
+    // Announce search to accessibility manager
+    accessibilityManager?.announce(`Searching for ${query}`, 'assertive');
+    
+    // Perform the actual search
+    this.executeSearch(query);
+  }
+  
+  executeSearch(query) {
+    // Filter products based on search query
+    const filteredProducts = Products.filter(product => 
+      product.name.toLowerCase().includes(query.toLowerCase()) ||
+      product.brand.toLowerCase().includes(query.toLowerCase()) ||
+      product.category.toLowerCase().includes(query.toLowerCase()) ||
+      product.tags.some(tag => tag.toLowerCase().includes(query.toLowerCase()))
+    );
+    
+    // Update products display
+    productManager.displayProducts(filteredProducts);
+    
+    // Scroll to products section
+    Utils.scrollToSection('products');
+    
+    // Update search count announcement
+    const count = filteredProducts.length;
+    accessibilityManager?.announce(`Found ${count} product${count !== 1 ? 's' : ''} for ${query}`, 'polite');
+  }
+  
+  addToRecentSearches(query) {
+    this.recentSearches = this.recentSearches.filter(s => s !== query);
+    this.recentSearches.push(query);
+    
+    // Keep only last 10 searches
+    if (this.recentSearches.length > 10) {
+      this.recentSearches = this.recentSearches.slice(-10);
+    }
+    
+    StorageManager.set(AppConfig.STORAGE.RECENT_SEARCHES, this.recentSearches);
+  }
+  
+  removeRecentSearch(query) {
+    this.recentSearches = this.recentSearches.filter(s => s !== query);
+    StorageManager.set(AppConfig.STORAGE.RECENT_SEARCHES, this.recentSearches);
+    this.showRecentSearches();
+  }
+  
+  clearRecentSearches() {
+    this.recentSearches = [];
+    StorageManager.set(AppConfig.STORAGE.RECENT_SEARCHES, this.recentSearches);
+    this.hideSuggestions();
+  }
+  
+  hideSuggestions() {
+    this.searchSuggestions.classList.remove('show');
+  }
+}
+
+// ========================================
+// Advanced Product Manager
+// ========================================
+
+class ProductManager {
+  constructor() {
+    this.allProducts = [...Products];
+    this.displayedProducts = [];
+    this.currentFilters = {
+      category: '',
+      sort: 'name',
+      maxPrice: 1000,
+      search: ''
+    };
+    this.pagination = {
+      currentPage: 1,
+      itemsPerPage: AppConfig.PAGINATION.PRODUCTS_PER_PAGE,
+      totalItems: 0
+    };
+    this.init();
+  }
+  
+  init() {
+    this.displayProducts(this.allProducts);
+    this.setupEventListeners();
+    this.trackViewedProducts();
+  }
+  
+  setupEventListeners() {
+    // Filter listeners
+    const categoryFilter = document.getElementById('categoryFilter');
+    const sortFilter = document.getElementById('sortFilter');
+    const priceFilter = document.getElementById('priceFilter');
+    const priceValue = document.getElementById('priceValue');
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    
+    categoryFilter?.addEventListener('change', (e) => {
+      this.currentFilters.category = e.target.value;
+      this.applyFilters();
+    });
+    
+    sortFilter?.addEventListener('change', (e) => {
+      this.currentFilters.sort = e.target.value;
+      this.applyFilters();
+    });
+    
+    priceFilter?.addEventListener('input', (e) => {
+      const value = parseInt(e.target.value);
+      this.currentFilters.maxPrice = value;
+      priceValue.textContent = `${value}`;
+      this.applyFilters();
+    });
+    
+    loadMoreBtn?.addEventListener('click', () => {
+      this.loadMoreProducts();
+    });
+  }
+  
+  displayProducts(products) {
+    this.displayedProducts = products;
+    this.pagination.totalItems = products.length;
+    this.renderProducts();
+    this.updateLoadMoreButton();
+  }
+  
+  renderProducts() {
+    const productsGrid = document.getElementById('productsGrid');
+    if (!productsGrid) return;
+    
+    const startIndex = 0;
+    const endIndex = this.pagination.currentPage * this.pagination.itemsPerPage;
+    const productsToShow = this.displayedProducts.slice(startIndex, endIndex);
+    
+    const productsHTML = productsToShow.map(product => this.createProductCard(product)).join('');
+    
+    productsGrid.innerHTML = productsHTML;
+    
+    // Initialize lazy loading for new images
+    imageManager.lazyLoadImages();
+    
+    // Update pagination info
+    this.updatePaginationInfo();
+  }
+  
+  createProductCard(product) {
+    const discount = Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+    const isInWishlist = wishlistManager?.isInWishlist(product.id);
+    
+    return `
+      <div class="product-card" data-product-id="${product.id}">
+        <div class="product-image">
+          <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDMwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjZjVmNWY1Ii8+CjxwYXRoIGQ9Ik0xMjUgMTI1SDE3NVYxNzVIMTI1VjEyNVoiIGZpbGw9IiNlNmU2ZTciLz4KPC9zdmc+" 
+               data-src="${product.image}" 
+               alt="${product.name}"
+               loading="lazy">
+          
+          ${product.isFeatured ? '<div class="product-badge featured">Featured</div>' : ''}
+          ${discount > 0 ? `<div class="product-badge discount">-${discount}%</div>` : ''}
+          ${!product.inStock ? '<div class="product-badge out-of-stock">Out of Stock</div>' : ''}
+          
+          <div class="product-actions">
+            <button class="action-btn quick-view" data-product-id="${product.id}" aria-label="Quick view">
+              <ion-icon name="eye"></ion-icon>
+            </button>
+            <button class="action-btn wishlist-toggle ${isInWishlist ? 'active' : ''}" 
+                    data-product-id="${product.id}" 
+                    aria-label="Add to wishlist">
+              <ion-icon name="${isInWishlist ? 'heart' : 'heart-empty'}"></ion-icon>
+            </button>
+          </div>
+        </div>
+        
+        <div class="product-info">
+          <div class="product-category">${product.brand}</div>
+          <h3 class="product-name">${product.name}</h3>
+          
+          <div class="product-rating">
+            ${Utils.generateStars(product.rating)}
+            <span class="rating-count">(${product.reviewCount})</span>
+          </div>
+          
+          <div class="product-price">
+            <span class="current-price">${Utils.formatPrice(product.price)}</span>
+            ${product.originalPrice > product.price ? 
+              `<span class="original-price">${Utils.formatPrice(product.originalPrice)}</span>` : ''}
+          </div>
+          
+          ${product.features.length > 0 ? `
+            <div class="product-features">
+              ${product.features.slice(0, 2).map(feature => 
+                `<span class="feature-tag">${feature}</span>`
+              ).join('')}
+            </div>
+          ` : ''}
+          
+          <div class="product-stock-info">
+            ${product.stockCount <= 5 && product.inStock ? 
+              `<span class="low-stock">Only ${product.stockCount} left!</span>` : 
+              product.inStock ? '<span class="in-stock">In Stock</span>' : 
+              '<span class="out-of-stock-text">Out of Stock</span>'
+            }
+          </div>
+          
+          <button class="btn btn-primary add-to-cart" 
+                  data-product-id="${product.id}"
+                  ${!product.inStock ? 'disabled' : ''}>
+            <ion-icon name="cart"></ion-icon>
+            ${product.inStock ? 'Add to Cart' : 'Out of Stock'}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+  
+  applyFilters() {
+    let filtered = [...this.allProducts];
+    
+    // Category filter
+    if (this.currentFilters.category) {
+      filtered = filtered.filter(product => product.category === this.currentFilters.category);
+    }
+    
+    // Price filter
+    filtered = filtered.filter(product => product.price <= this.currentFilters.maxPrice);
+    
+    // Search filter
+    if (this.currentFilters.search) {
+      const query = this.currentFilters.search.toLowerCase();
+      filtered = filtered.filter(product =>
+        product.name.toLowerCase().includes(query) ||
+        product.brand.toLowerCase().includes(query) ||
+        product.category.toLowerCase().includes(query) ||
+        product.tags.some(tag => tag.toLowerCase().includes(query))
+      );
+    }
+    
+    // Sort
+    filtered.sort((a, b) => {
+      switch (this.currentFilters.sort) {
+        case 'price-low':
+          return a.price - b.price;
+        case 'price-high':
+          return b.price - a.price;
+        case 'rating':
+          return b.rating - a.rating;
+        case 'name':
+        default:
+          return a.name.localeCompare(b.name);
+      }
+    });
+    
+    this.displayProducts(filtered);
+    
+    // Announce filter results
+    accessibilityManager?.announce(
+      `Showing ${filtered.length} product${filtered.length !== 1 ? 's' : ''}`, 
+      'polite'
+    );
+  }
+  
+  loadMoreProducts() {
+    this.pagination.currentPage++;
+    this.renderProducts();
+    this.updateLoadMoreButton();
+  }
+  
+  updateLoadMoreButton() {
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    if (!loadMoreBtn) return;
+    
+    const maxItems = this.pagination.currentPage * this.pagination.itemsPerPage;
+    if (maxItems >= this.pagination.totalItems) {
+      loadMoreBtn.style.display = 'none';
+    } else {
+      loadMoreBtn.style.display = 'block';
+      const remaining = this.pagination.totalItems - maxItems;
+      loadMoreBtn.innerHTML = `
+        Load More Products
+        <ion-icon name="add"></ion-icon>
+        <span class="remaining-count">(${remaining} more)</span>
+      `;
+    }
+  }
+  
+  updatePaginationInfo() {
+    const infoElement = document.querySelector('.pagination-info');
+    if (infoElement) {
+      const showing = Math.min(
+        this.pagination.currentPage * this.pagination.itemsPerPage,
+        this.pagination.totalItems
+      );
+      infoElement.textContent = `Showing ${showing} of ${this.pagination.totalItems} products`;
+    }
+  }
+  
+  trackViewedProducts() {
+    const productCards = document.querySelectorAll('.product-card');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const productId = parseInt(entry.target.dataset.productId);
+          this.recordProductView(productId);
+        }
+      });
+    }, { threshold: 0.5 });
+    
+    productCards.forEach(card => observer.observe(card));
+  }
+  
+  recordProductView(productId) {
+    const viewedProducts = StorageManager.get(AppConfig.STORAGE.VIEWED_PRODUCTS, []);
+    
+    // Remove if already exists (move to end)
+    const filtered = viewedProducts.filter(id => id !== productId);
+    filtered.push(productId);
+    
+    // Keep only last 20 viewed products
+    const limited = filtered.slice(-20);
+    
+    StorageManager.set(AppConfig.STORAGE.VIEWED_PRODUCTS, limited);
+  }
+  
+  getRecommendations(productId) {
+    const currentProduct = this.allProducts.find(p => p.id === productId);
+    if (!currentProduct) return [];
+    
+    // Simple recommendation based on category and tags
+    return this.allProducts
+      .filter(product => 
+        product.id !== productId && 
+        (product.category === currentProduct.category || 
+         product.tags.some(tag => currentProduct.tags.includes(tag)))
+      )
+      .sort((a, b) => b.rating - a.rating)
+      .slice(0, 4);
+  }
+}
 
 // Product Categories
 const Categories = [
@@ -1521,6 +2601,273 @@ document.addEventListener('DOMContentLoaded', () => {
   measurePerformance();
 });
 
+// ========================================
+// Application Initialization
+// ========================================
+
+let performanceMonitor;
+let themeManager;
+let pwaManager;
+let accessibilityManager;
+let imageManager;
+let searchManager;
+let productManager;
+let cartManager;
+let wishlistManager;
+
+function initApp() {
+  // Hide loading screen after a brief delay
+  setTimeout(() => {
+    const loadingScreen = document.getElementById('loadingScreen');
+    if (loadingScreen) {
+      loadingScreen.classList.add('hidden');
+    }
+  }, 1500);
+  
+  // Initialize managers in order
+  performanceMonitor = new PerformanceMonitor();
+  themeManager = new ThemeManager();
+  accessibilityManager = new AccessibilityManager();
+  imageManager = new ImageManager();
+  searchManager = new SearchManager();
+  productManager = new ProductManager();
+  cartManager = new CartManager();
+  wishlistManager = new WishlistManager();
+  pwaManager = new PWAManager();
+  
+  // Setup global event listeners
+  setupGlobalEventListeners();
+  
+  // Initialize hero slider
+  initializeHeroSlider();
+  
+  // Initialize categories
+  initializeCategories();
+  
+  // Initialize filters
+  initializeFilters();
+  
+  // Initialize cart and wishlist from storage
+  cartManager.loadFromStorage();
+  wishlistManager.loadFromStorage();
+  
+  // Update UI
+  cartManager.updateUI();
+  wishlistManager.updateUI();
+  
+  console.log('🚀 Premium Shop Application Initialized');
+}
+
+// Global event listeners
+function setupGlobalEventListeners() {
+  // Handle window resize with debouncing
+  window.addEventListener('resize', Utils.debounce(() => {
+    // Recalculate layouts if needed
+    if (window.innerWidth > 768) {
+      const mobileMenu = document.getElementById('mobileMenu');
+      if (mobileMenu) mobileMenu.classList.remove('open');
+    }
+  }, 250));
+  
+  // Handle scroll events for header
+  let lastScrollTop = 0;
+  const header = document.querySelector('.header');
+  
+  window.addEventListener('scroll', () => {
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    
+    if (scrollTop > lastScrollTop && scrollTop > 100) {
+      // Scrolling down
+      header?.classList.add('header-hidden');
+    } else {
+      // Scrolling up
+      header?.classList.remove('header-hidden');
+    }
+    
+    lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+  });
+  
+  // Handle online/offline events
+  window.addEventListener('online', () => {
+    Utils.showToast('Connection restored', 'success');
+  });
+  
+  window.addEventListener('offline', () => {
+    Utils.showToast('You are offline. Some features may not work.', 'warning');
+  });
+}
+
+// Initialize hero slider
+function initializeHeroSlider() {
+  const slider = document.querySelector('.hero-slider');
+  const slides = slider?.querySelectorAll('.hero-slide');
+  const dotsContainer = document.getElementById('heroDots');
+  const prevBtn = document.getElementById('heroPrev');
+  const nextBtn = document.getElementById('heroNext');
+  
+  if (!slides || slides.length === 0) return;
+  
+  let currentSlide = 0;
+  const totalSlides = slides.length;
+  
+  // Create dots
+  if (dotsContainer) {
+    dotsContainer.innerHTML = Array.from({ length: totalSlides }, (_, i) => 
+      `<button class="hero-dot ${i === 0 ? 'active' : ''}" data-slide="${i}" aria-label="Go to slide ${i + 1}"></button>`
+    ).join('');
+  }
+  
+  // Auto-play slider
+  setInterval(() => {
+    currentSlide = (currentSlide + 1) % totalSlides;
+    updateSlider();
+  }, 5000);
+  
+  // Dot navigation
+  dotsContainer?.addEventListener('click', (e) => {
+    const dot = e.target.closest('.hero-dot');
+    if (dot) {
+      currentSlide = parseInt(dot.dataset.slide);
+      updateSlider();
+    }
+  });
+  
+  // Arrow navigation
+  prevBtn?.addEventListener('click', () => {
+    currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+    updateSlider();
+  });
+  
+  nextBtn?.addEventListener('click', () => {
+    currentSlide = (currentSlide + 1) % totalSlides;
+    updateSlider();
+  });
+  
+  // Keyboard navigation
+  slider?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') {
+      currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+      updateSlider();
+    } else if (e.key === 'ArrowRight') {
+      currentSlide = (currentSlide + 1) % totalSlides;
+      updateSlider();
+    }
+  });
+  
+  function updateSlider() {
+    slides.forEach((slide, index) => {
+      slide.classList.toggle('active', index === currentSlide);
+    });
+    
+    // Update dots
+    const dots = dotsContainer?.querySelectorAll('.hero-dot');
+    dots?.forEach((dot, index) => {
+      dot.classList.toggle('active', index === currentSlide);
+    });
+  }
+}
+
+// Initialize categories
+function initializeCategories() {
+  const categoriesGrid = document.getElementById('categoriesGrid');
+  if (!categoriesGrid) return;
+  
+  const categoriesHTML = Categories.map(category => `
+    <div class="category-card" data-category="${category.id}">
+      <div class="category-image">
+        <img src="${category.image}" alt="${category.name}" loading="lazy">
+      </div>
+      <div class="category-info">
+        <h3 class="category-name">${category.name}</h3>
+        <button class="btn btn-outline category-btn" data-category="${category.id}">
+          Shop Now
+          <ion-icon name="arrow-forward"></ion-icon>
+        </button>
+      </div>
+    </div>
+  `).join('');
+  
+  categoriesGrid.innerHTML = categoriesHTML;
+  
+  // Category click handlers
+  categoriesGrid.addEventListener('click', (e) => {
+    const categoryCard = e.target.closest('.category-card');
+    const categoryBtn = e.target.closest('.category-btn');
+    
+    if (categoryCard || categoryBtn) {
+      const categoryId = categoryCard?.dataset.category || categoryBtn?.dataset.category;
+      if (categoryId) {
+        filterByCategory(categoryId);
+      }
+    }
+  });
+}
+
+// Filter products by category
+function filterByCategory(categoryId) {
+  // Update category filter
+  const categoryFilter = document.getElementById('categoryFilter');
+  if (categoryFilter) {
+    categoryFilter.value = categoryId;
+  }
+  
+  // Apply filters
+  if (productManager) {
+    productManager.currentFilters.category = categoryId;
+    productManager.applyFilters();
+  }
+  
+  // Scroll to products section
+  Utils.scrollToSection('products');
+  
+  // Announce to screen readers
+  accessibilityManager?.announce(`Showing ${categoryId} products`, 'polite');
+}
+
+// Initialize filters
+function initializeFilters() {
+  const categoryFilter = document.getElementById('categoryFilter');
+  const sortFilter = document.getElementById('sortFilter');
+  const priceFilter = document.getElementById('priceFilter');
+  const priceValue = document.getElementById('priceValue');
+  
+  // Populate category filter
+  if (categoryFilter) {
+    const categoriesHTML = Categories.map(category => 
+      `<option value="${category.id}">${category.name}</option>`
+    ).join('');
+    categoryFilter.innerHTML = '<option value="">All Categories</option>' + categoriesHTML;
+  }
+  
+  // Initialize price filter
+  if (priceFilter && priceValue) {
+    priceFilter.max = Math.max(...Products.map(p => p.price)).toString();
+    priceValue.textContent = Utils.formatPrice(parseInt(priceFilter.value));
+  }
+}
+
+// Performance measurement
+function measurePerformance() {
+  if ('performance' in window) {
+    const perfData = performance.getEntriesByType('navigation')[0];
+    console.log('📊 Performance Data:', {
+      DOMContentLoaded: Math.round(perfData.domContentLoadedEventEnd - perfData.domContentLoadedEventStart),
+      LoadComplete: Math.round(perfData.loadEventEnd - perfData.loadEventStart),
+      TotalTime: Math.round(perfData.loadEventEnd - perfData.fetchStart)
+    });
+  }
+}
+
+// Initialize when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+
+// Global scroll function for buttons
+window.scrollToSection = Utils.scrollToSection;
+
 // Export for module usage (if needed)
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
@@ -1529,6 +2876,11 @@ if (typeof module !== 'undefined' && module.exports) {
     CartManager,
     WishlistManager,
     ProductManager,
-    SearchManager
+    SearchManager,
+    ImageManager,
+    ThemeManager,
+    PWAManager,
+    AccessibilityManager,
+    PerformanceMonitor
   };
 }
