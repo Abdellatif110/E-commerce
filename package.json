@@ -1,0 +1,53 @@
+{
+  "name": "premium-shop-ecommerce",
+  "version": "1.0.0",
+  "description": "A modern, feature-rich e-commerce platform built with vanilla HTML5, CSS3, and ES6+ JavaScript",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server -p 8000 -o",
+    "dev": "npx http-server -p 3000 -o -c-1",
+    "build": "echo 'No build process needed for static files'",
+    "test": "echo 'No tests specified yet'",
+    "lint": "npx eslint script.js",
+    "format": "npx prettier --write *.html *.css *.js *.md"
+  },
+  "keywords": [
+    "ecommerce",
+    "shopping",
+    "online-store",
+    "javascript",
+    "html5",
+    "css3",
+    "responsive",
+    "vanilla-js",
+    "pwa",
+    "progressive-web-app"
+  ],
+  "author": {
+    "name": "Premium Shop Development Team",
+    "email": "dev@premiumshop.com",
+    "url": "https://premiumshop.com"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/premiumshop/premium-shop-ecommerce.git"
+  },
+  "bugs": {
+    "url": "https://github.com/premiumshop/premium-shop-ecommerce/issues"
+  },
+  "homepage": "https://github.com/premiumshop/premium-shop-ecommerce#readme",
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "prettier": "^2.8.0",
+    "http-server": "^14.1.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}
